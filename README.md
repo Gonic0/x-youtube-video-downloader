@@ -2,6 +2,8 @@
 
 A local Chrome extension for macOS that adds a download button to X (Twitter) and YouTube videos.
 
+![The download buttons on X and YouTube, shown on a simplified page](docs/demo.gif)
+
 - **X (Twitter):** downloads the highest-quality MP4 directly to `~/Downloads/X`.
 - **YouTube:** a local helper runs `yt-dlp`, shows progress on the button and saves to `~/Downloads/YouTube`.
 

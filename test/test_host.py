@@ -28,7 +28,7 @@ class UrlTest(unittest.TestCase):
 class DownloadTest(unittest.TestCase):
     """Runs download() against a fake yt-dlp."""
 
-    def run_download(self, script, lang='en'):
+    def run_download(self, script, lang='en', outdated=False):
         with tempfile.TemporaryDirectory() as tmp:
             if script is not None:
                 fake = os.path.join(tmp, 'yt-dlp')
@@ -39,7 +39,8 @@ class DownloadTest(unittest.TestCase):
             reporter = mock.Mock(side_effect=lambda **ev: events.append(ev))
             log = os.path.join(tmp, 'logs', 'host.log')
             # Popen stays real for the fake yt-dlp; run() would notify and open Finder.
-            with mock.patch.multiple(host, PATH=tmp, OUT_DIR=os.path.join(tmp, 'out'), LOG=log, Reporter=lambda: reporter), \
+            with mock.patch.multiple(host, PATH=tmp, OUT_DIR=os.path.join(tmp, 'out'), LOG=log, Reporter=lambda: reporter,
+                                     is_outdated=lambda: outdated), \
                     mock.patch.object(host.subprocess, 'run'), mock.patch.object(host.tempfile, 'gettempdir', return_value=tmp):
                 try:
                     host.download('https://youtu.be/abc', lang)
@@ -64,6 +65,10 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(events, [{'error': 'Private video'}])
         self.assertIn('ERROR abc Private video', log)
 
+    def test_a_failure_with_an_old_ytdlp_says_how_to_update(self):
+        events, _ = self.run_download('echo "ERROR: [youtube] abc: HTTP Error 403"; exit 1\n', outdated=True)
+        self.assertEqual(events, [{'error': host.MESSAGES['en']['outdated'] + ' (HTTP Error 403)'}])
+
     def test_a_skipped_video_is_live(self):
         events, _ = self.run_download('exit 0\n', 'es')
         self.assertEqual(events, [{'error': host.MESSAGES['es']['live']}])
@@ -71,6 +76,24 @@ class DownloadTest(unittest.TestCase):
     def test_missing_ytdlp(self):
         events, _ = self.run_download(None)
         self.assertEqual(events, [{'error': host.MESSAGES['en']['missing']}])
+
+
+class OutdatedTest(unittest.TestCase):
+    def check(self, installed, latest):
+        results = [mock.Mock(stdout=installed), mock.Mock(stdout=latest)]
+        with mock.patch.object(host.subprocess, 'run', side_effect=results), \
+                mock.patch.object(host.shutil, 'which', return_value='yt-dlp'):
+            return host.is_outdated()
+
+    def test_compares_versions(self):
+        latest = '{"versions": {"stable": "2026.12.12"}}'
+        self.assertTrue(self.check('2026.08.19\n', latest))
+        self.assertFalse(self.check('2026.12.12\n', latest))
+        self.assertFalse(self.check('2026.12.30.232930\n', latest))
+
+    def test_no_connection_is_not_outdated(self):
+        self.assertFalse(self.check('2026.08.19\n', ''))
+        self.assertFalse(self.check('', '{"versions": {"stable": "2026.12.12"}}'))
 
 
 class LockTest(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 // Read up front: after the extension is reloaded, tabs that were already open lose access to chrome.*.
 const TEXT = Object.fromEntries(
-  ['download', 'downloadYoutube', 'starting', 'audio', 'merging', 'done', 'reloadPage', 'extensionUpdated', 'connectionLost', 'mayContinue', 'noMp4']
+  ['download', 'downloadYoutube', 'starting', 'audio', 'merging', 'done', 'reloadPage', 'extensionUpdated', 'connectionLost', 'mayContinue', 'noMp4', 'noVideo']
     .map((key) => [key, chrome.i18n.getMessage(key)]),
 );
 
@@ -24,4 +24,20 @@ function createButton(text, title, style) {
   setButton(btn, text, title);
   Object.assign(btn.style, { border: 'none', color: '#fff', cursor: 'pointer', ...style });
   return btn;
+}
+
+// For messages that have no button to appear on.
+function toast(text) {
+  const box = document.createElement('div');
+  box.textContent = text;
+  box.role = 'status';
+  box.popover = 'manual';
+  Object.assign(box.style, {
+    inset: 'auto auto 24px 50%', transform: 'translateX(-50%)', margin: '0',
+    padding: '12px 18px', borderRadius: '10px', border: 'none', maxWidth: '80vw',
+    background: 'rgba(0,0,0,.85)', color: '#fff', font: '600 14px system-ui',
+  });
+  document.body.appendChild(box);
+  box.showPopover();
+  setTimeout(() => box.remove(), 4000);
 }

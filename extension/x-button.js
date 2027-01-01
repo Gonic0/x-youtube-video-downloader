@@ -35,6 +35,8 @@ function resolve(video) {
   return null;
 }
 
+const downloads = new WeakMap(); // video -> function that downloads it
+
 function addButton(video) {
   const box = video.closest('[data-testid="videoPlayer"]') || video.parentElement;
   if (!box || box.querySelector('.video-downloader-button')) return;
@@ -59,8 +61,7 @@ function addButton(video) {
     show(text, title);
     timer = setTimeout(() => show('⬇', title), 1500);
   };
-  btn.addEventListener('click', (e) => {
-    stop(e);
+  const start = () => {
     if (busy) return;
     const it = resolve(video);
     if (!it) return flash('✕', TEXT.noMp4);
@@ -78,9 +79,27 @@ function addButton(video) {
     port.onMessage.addListener((ev) => { finish(ev.error); port.disconnect(); });
     port.onDisconnect.addListener(() => finish(TEXT.connectionLost));
     port.postMessage({ url: it.url, filename: `X/${name}.mp4` });
-  }, true);
+  };
+  downloads.set(video, start);
+  btn.addEventListener('click', (e) => { stop(e); start(); }, true);
   box.appendChild(btn);
 }
+
+// Right-click menu: remember what was clicked, because the menu event does not say.
+let menuTarget;
+window.addEventListener('contextmenu', (e) => {
+  menuTarget = e.target;
+  // X replaces the browser's menu on its player, which would hide our item.
+  if (e.target.closest?.('[data-testid="videoPlayer"]')) e.stopImmediatePropagation();
+}, true);
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type !== 'download') return;
+  const box = menuTarget?.closest?.('[data-testid="videoPlayer"]') || menuTarget?.closest?.('article');
+  const start = downloads.get(box?.querySelector('video'));
+  if (start) start();
+  else toast(TEXT.noVideo);
+});
 
 let queued = false;
 const scan = () => {

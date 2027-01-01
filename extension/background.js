@@ -3,6 +3,30 @@ const t = chrome.i18n.getMessage;
 // The tab may be gone; the download continues regardless.
 const send = (tab, ev) => { try { tab.postMessage(ev); } catch {} };
 
+// Right-click menu. The content script of the tab does the rest, as if its button had been clicked.
+const YOUTUBE_VIDEOS = ['watch*', 'shorts/*', 'live/*'].map((path) => 'https://*.youtube.com/' + path);
+
+chrome.runtime.onInstalled.addListener(() => {
+  const title = t('menuDownload');
+  chrome.contextMenus.create({
+    id: 'x', title, contexts: ['page', 'video', 'image', 'link'],
+    documentUrlPatterns: ['https://x.com/*', 'https://twitter.com/*'],
+  });
+  chrome.contextMenus.create({
+    id: 'youtube-page', title, contexts: ['page', 'video'], documentUrlPatterns: YOUTUBE_VIDEOS,
+  });
+  chrome.contextMenus.create({
+    id: 'youtube-link', title, contexts: ['link'],
+    documentUrlPatterns: ['https://*.youtube.com/*'], targetUrlPatterns: YOUTUBE_VIDEOS,
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  const url = info.menuItemId === 'youtube-link' ? info.linkUrl : undefined;
+  // Fails only in tabs opened before the extension was loaded: they have no content script.
+  chrome.tabs.sendMessage(tab.id, { type: 'download', url }).catch(() => {});
+});
+
 // X: Chrome does the download. Its state is polled until the end so that a failed download is not
 // reported as done; each call also keeps the service worker alive.
 async function downloadX({ url, filename }) {

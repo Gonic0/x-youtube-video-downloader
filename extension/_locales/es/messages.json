@@ -51,5 +51,11 @@
   },
   "hostClosed": {
     "message": "El programa local se cerró"
+  },
+  "menuDownload": {
+    "message": "Descargar video"
+  },
+  "noVideo": {
+    "message": "No hay un video para descargar aquí"
   }
 }

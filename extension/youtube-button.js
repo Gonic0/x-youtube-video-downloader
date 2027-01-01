@@ -14,9 +14,9 @@ btn.popover = 'manual';
 // one keeps its own state.
 const states = new Map(); // id -> { text, title, active }
 
-const videoId = () => {
-  if (location.pathname === '/watch') return new URLSearchParams(location.search).get('v');
-  return location.pathname.match(/^\/(?:shorts|live)\/([^/]+)/)?.[1] || null;
+const videoId = ({ pathname, search } = location) => {
+  if (pathname === '/watch') return new URLSearchParams(search).get('v');
+  return pathname.match(/^\/(?:shorts|live)\/([^/]+)/)?.[1] || null;
 };
 
 const update = () => {
@@ -35,16 +35,20 @@ const label = (ev) => {
   return (ev.stage > 1 ? TEXT.audio + ' ' : '⬇ ') + ev.pct + '%';
 };
 
-btn.addEventListener('click', () => {
-  const id = videoId();
+function start(url) {
+  const id = videoId(new URL(url));
   if (!id || states.get(id)?.active) return;
+  // A video chosen from a link has no button on this page.
+  const elsewhere = id !== videoId();
   const set = (text, title, active = true) => {
     const st = { text, title, active };
     states.set(id, st);
     update();
+    if (elsewhere && !active) toast(title || text);
     if (!active) setTimeout(() => { if (states.get(id) === st) { states.delete(id); update(); } }, 3000);
   };
   set(TEXT.starting);
+  if (elsewhere) toast(TEXT.starting);
   const port = connect('youtube-download');
   if (!port) return set('↻ ' + TEXT.reloadPage, TEXT.extensionUpdated, false);
   port.onMessage.addListener((ev) => {
@@ -56,7 +60,12 @@ btn.addEventListener('click', () => {
   port.onDisconnect.addListener(() => {
     if (states.get(id)?.active) set('✕ ' + TEXT.connectionLost, TEXT.mayContinue, false);
   });
-  port.postMessage({ url: location.href });
+  port.postMessage({ url });
+}
+
+btn.addEventListener('click', () => start(location.href));
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type === 'download') start(msg.url || location.href);
 });
 
 // Besides YouTube's events, check every second: some navigations (playlists, autoplay, layout

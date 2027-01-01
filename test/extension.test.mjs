@@ -51,9 +51,9 @@ test('the X button uses the visible post and tells several videos apart', async 
     tweet('1', 'ana', [media('10')]), tweet('2', 'beto', [media('10')]), tweet('3', 'caro', [media('30'), media('31')]),
   ]);
   let onMessage;
-  const window = { addEventListener: (_, f) => (onMessage = f) };
+  const window = { addEventListener: (type, f) => { if (type === 'message') onMessage = f; } };
   const ctx = vm.createContext({
-    window, URL, location: { pathname: '/' }, document: {}, chrome: { i18n }, MutationObserver: class { observe() {} },
+    window, URL, location: { pathname: '/' }, document: {}, chrome: { i18n, runtime: { onMessage: { addListener() {} } } }, MutationObserver: class { observe() {} },
   });
   vm.runInContext(src('shared.js') + src('x-button.js'), ctx);
   onMessage({ source: window, data: { source: 'video-downloader', items } });
@@ -74,7 +74,8 @@ async function download(item) {
   vm.runInNewContext(src('background.js'), {
     setTimeout, chrome: {
       i18n: { getMessage: (k, v) => i18n.getMessage(k) + (v || '') },
-      runtime: { onConnect: { addListener: (f) => listeners.push(f) } },
+      runtime: { onConnect: { addListener: (f) => listeners.push(f) }, onInstalled: { addListener() {} } },
+      contextMenus: { onClicked: { addListener() {} } },
       downloads: { download: async () => 7, search: async () => [item] },
     },
   });
@@ -95,9 +96,9 @@ test('YouTube ignores double clicks and recognizes /live/', () => {
   const ev = { addListener() {} };
   vm.runInNewContext(src('shared.js') + src('youtube-button.js'), {
     document: { createElement: () => btn, body: { appendChild() {} }, addEventListener() {} },
-    window: { addEventListener() {} }, setInterval() {}, setTimeout, URLSearchParams,
+    window: { addEventListener() {} }, setInterval() {}, setTimeout, URL, URLSearchParams,
     location: { pathname: '/live/abc', search: '', href: 'https://www.youtube.com/live/abc' },
-    chrome: { i18n, runtime: { connect: () => (connects++, { onMessage: ev, onDisconnect: ev, postMessage() {} }) } },
+    chrome: { i18n, runtime: { onMessage: ev, connect: () => (connects++, { onMessage: ev, onDisconnect: ev, postMessage() {} }) } },
   });
   assert.equal(btn.shown, true);
   click(); click();

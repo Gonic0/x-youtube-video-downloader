@@ -15,6 +15,7 @@ import tempfile
 
 OUT_DIR = os.path.expanduser('~/Downloads/YouTube')
 LOG = os.path.expanduser('~/Library/Logs/video-downloader.log')
+LATEST_URL = 'https://formulae.brew.sh/api/formula/yt-dlp.json'
 # Chrome starts the host with a minimal PATH; yt-dlp needs Homebrew's ffmpeg and deno.
 PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
 ENV = {**os.environ, 'PATH': PATH}
@@ -28,6 +29,7 @@ MESSAGES = {
         'running': 'This video is already downloading',
         'live': 'This video is live: wait until it ends',
         'unknown': 'Unknown error',
+        'outdated': 'yt-dlp is outdated: run "brew upgrade yt-dlp"',
         'missing': 'yt-dlp was not found: run "brew install yt-dlp"',
     },
     'es': {
@@ -37,6 +39,7 @@ MESSAGES = {
         'running': 'Ese video ya se está descargando',
         'live': 'El video está en vivo: espera a que termine',
         'unknown': 'Error desconocido',
+        'outdated': 'yt-dlp está desactualizado: ejecuta "brew upgrade yt-dlp"',
         'missing': 'No se encontró yt-dlp: ejecuta "brew install yt-dlp"',
     },
 }
@@ -83,6 +86,23 @@ class Reporter:
             print(json.dumps(ev), flush=True)
         except OSError:
             self.alive = False
+
+
+def parse_version(text):
+    return tuple(int(n) for n in re.findall(r'\d+', text)[:3])
+
+
+def is_outdated():
+    """Compares the installed yt-dlp with Homebrew's latest. Any problem counts as up to date."""
+    try:
+        installed = subprocess.run([shutil.which('yt-dlp', path=PATH), '--version'],
+                                   capture_output=True, text=True, timeout=10, env=ENV).stdout
+        latest = subprocess.run(['/usr/bin/curl', '-sf', '--max-time', '5', LATEST_URL],
+                                capture_output=True, text=True, timeout=10).stdout
+        latest = parse_version(json.loads(latest)['versions']['stable'])
+        return () < parse_version(installed) < latest
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        return False
 
 
 def run_ytdlp(url, report):
@@ -153,7 +173,11 @@ def download(url, lang):
         notify(text['done'], os.path.basename(path))
         subprocess.run(['/usr/bin/open', '-R', path])
     else:
-        fail(error or text['live' if code == 0 else 'unknown'])
+        reason = error or text['live' if code == 0 else 'unknown']
+        # YouTube changes often: an old yt-dlp is the most likely cause of a failure.
+        if code != 0 and is_outdated():
+            reason = f"{text['outdated']} ({reason})"
+        fail(reason)
 
 
 def main():

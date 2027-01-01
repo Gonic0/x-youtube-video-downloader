@@ -51,5 +51,11 @@
   },
   "hostClosed": {
     "message": "The local helper closed unexpectedly"
+  },
+  "menuDownload": {
+    "message": "Download video"
+  },
+  "noVideo": {
+    "message": "There is no video to download here"
   }
 }

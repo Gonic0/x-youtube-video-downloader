@@ -1,0 +1,55 @@
+{
+  "extDescription": {
+    "message": "Adds a download button to X (Twitter) and YouTube videos."
+  },
+  "download": {
+    "message": "Download MP4"
+  },
+  "downloadYoutube": {
+    "message": "Download to ~/Downloads/YouTube"
+  },
+  "starting": {
+    "message": "Starting…"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "merging": {
+    "message": "Merging…"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "reloadPage": {
+    "message": "Reload the page"
+  },
+  "extensionUpdated": {
+    "message": "The extension was updated: reload the page"
+  },
+  "connectionLost": {
+    "message": "Connection lost"
+  },
+  "mayContinue": {
+    "message": "The download may still be running on your Mac"
+  },
+  "noMp4": {
+    "message": "No direct MP4 was found for this video"
+  },
+  "unsupportedUrl": {
+    "message": "Unsupported URL"
+  },
+  "removed": {
+    "message": "The download was removed from the list"
+  },
+  "interrupted": {
+    "message": "Download interrupted: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "hostClosed": {
+    "message": "The local helper closed unexpectedly"
+  }
+}

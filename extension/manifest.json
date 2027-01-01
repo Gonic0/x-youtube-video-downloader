@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Video Downloader for X (Twitter) & YouTube",
+  "version": "1.0.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "minimum_chrome_version": "114",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "downloads",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "x-interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "x-button.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "youtube-button.js"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8zs9jEAe7frlGfRiUUsy31KPw9DbMQ4ellKGryF2u0Q1z21FYXu3S04B5ziH/jClpCHiGrkzzkHP1Ayi/P1kpP324QYcm0ZT0lvILg+RJEq98LZl35buE5vV8hkB15uCnh64E9lvN97Y0Jsdrr+WVZRr/v+zZIg3+ZVE8N0bSVC7xpBGm6yIQvzjBXYkA3E6VE/t/4JfNTBry1grHvxhgzVUL7wdTWGI8Se5ObQHOI8XgA2MX0MaFn+hHPL74VVgA4saOh3/5IYortKqyJnIAALF1bsTzirbGaR4ahTFC5HMqD0NQsJlA+XElzolQjO7/4M3kiYBpWBIs4whEQkc2QIDAQAB"
+}

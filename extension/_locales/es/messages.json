@@ -1,0 +1,55 @@
+{
+  "extDescription": {
+    "message": "Agrega un botón de descarga a los videos de X (Twitter) y YouTube."
+  },
+  "download": {
+    "message": "Descargar MP4"
+  },
+  "downloadYoutube": {
+    "message": "Descargar a ~/Downloads/YouTube"
+  },
+  "starting": {
+    "message": "Iniciando…"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "merging": {
+    "message": "Uniendo…"
+  },
+  "done": {
+    "message": "Listo"
+  },
+  "reloadPage": {
+    "message": "Recarga la página"
+  },
+  "extensionUpdated": {
+    "message": "La extensión se actualizó: recarga la página"
+  },
+  "connectionLost": {
+    "message": "Conexión perdida"
+  },
+  "mayContinue": {
+    "message": "La descarga puede seguir en tu Mac"
+  },
+  "noMp4": {
+    "message": "No se encontró un MP4 directo para este video"
+  },
+  "unsupportedUrl": {
+    "message": "URL no soportada"
+  },
+  "removed": {
+    "message": "La descarga se quitó de la lista"
+  },
+  "interrupted": {
+    "message": "Descarga interrumpida: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "hostClosed": {
+    "message": "El programa local se cerró"
+  }
+}

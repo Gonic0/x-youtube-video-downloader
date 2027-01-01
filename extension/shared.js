@@ -11,10 +11,17 @@ function connect(name) {
   try { return chrome.runtime.connect({ name }); } catch { return null; }
 }
 
-function createButton(text, title, style) {
-  const btn = document.createElement('button');
+// The label is for screen readers: the visible text is often just a symbol.
+function setButton(btn, text, title) {
   btn.textContent = text;
   btn.title = title;
+  btn.ariaLabel = title;
+}
+
+function createButton(text, title, style) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  setButton(btn, text, title);
   Object.assign(btn.style, { border: 'none', color: '#fff', cursor: 'pointer', ...style });
   return btn;
 }

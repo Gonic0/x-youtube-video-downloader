@@ -35,11 +35,6 @@ function resolve(video) {
   return null;
 }
 
-function flash(btn, text) {
-  btn.textContent = text;
-  setTimeout(() => (btn.textContent = '⬇'), 1500);
-}
-
 function addButton(video) {
   const box = video.closest('[data-testid="videoPlayer"]') || video.parentElement;
   if (!box || box.querySelector('.video-downloader-button')) return;
@@ -54,27 +49,31 @@ function addButton(video) {
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
   for (const ev of ['pointerdown', 'mousedown', 'mouseup', 'pointerup']) btn.addEventListener(ev, stop, true);
   let busy = false;
+  let timer;
+  const show = (text, title = TEXT.download) => {
+    clearTimeout(timer);
+    setButton(btn, text, title);
+  };
+  // Errors keep their reason in the tooltip after the symbol goes back to normal.
+  const flash = (text, title) => {
+    show(text, title);
+    timer = setTimeout(() => show('⬇', title), 1500);
+  };
   btn.addEventListener('click', (e) => {
     stop(e);
     if (busy) return;
     const it = resolve(video);
-    if (!it) {
-      btn.title = TEXT.noMp4;
-      return flash(btn, '✕');
-    }
+    if (!it) return flash('✕', TEXT.noMp4);
     const name = ['x', it.user, it.tweetId || Date.now()].filter(Boolean).join('-').replace(/[^\w.-]/g, '_');
     const port = connect('x-download');
-    if (!port) {
-      btn.title = TEXT.extensionUpdated;
-      return flash(btn, '↻');
-    }
+    if (!port) return flash('↻', TEXT.extensionUpdated);
     busy = true;
-    btn.textContent = '…';
+    show('…', TEXT.starting);
     const finish = (error) => {
       if (!busy) return;
       busy = false;
-      btn.title = error || TEXT.download;
-      flash(btn, error ? '✕' : '✓');
+      if (error) flash('✕', error);
+      else flash('✓');
     };
     port.onMessage.addListener((ev) => { finish(ev.error); port.disconnect(); });
     port.onDisconnect.addListener(() => finish(TEXT.connectionLost));

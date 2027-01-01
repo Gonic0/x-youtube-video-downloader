@@ -11,6 +11,8 @@ PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 for tool in yt-dlp ffmpeg; do
   command -v "$tool" >/dev/null || { echo "Missing $tool. Run: brew install $tool"; exit 1; }
 done
+# /usr/bin/python3 is only a stub until the Command Line Tools (or Xcode) are installed.
+xcode-select -p >/dev/null 2>&1 || { echo "Missing Command Line Tools. Run: xcode-select --install"; exit 1; }
 
 mkdir -p "$DEST" "$MANIFESTS"
 cp "$HERE/native-host/host.py" "$DEST/host.py"

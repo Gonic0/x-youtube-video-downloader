@@ -10,7 +10,7 @@ Chrome extension (MV3, plain JavaScript, no build or dependencies) plus a Python
 
 ## Commands
 
-- Tests: `node --test`
+- Tests: `node --test` and `/usr/bin/python3 -m unittest discover test`
 - Install the host: `./install.sh`
 
 ## Rules

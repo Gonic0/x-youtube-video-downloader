@@ -87,7 +87,9 @@ class Reporter:
 
 def run_ytdlp(url, report):
     """Returns (exit code, file path, last error line)."""
-    p = subprocess.Popen([shutil.which('yt-dlp', path=PATH), '--no-playlist', '--quiet', '--progress', '--newline',
+    p = subprocess.Popen([shutil.which('yt-dlp', path=PATH),
+                          # The user's own yt-dlp settings could change the format or the output parsed below.
+                          '--ignore-config', '--no-playlist', '--quiet', '--progress', '--newline',
                           # A stream in progress would be recorded forever.
                           '--match-filters', '!is_live',
                           # QuickTime cannot open VP9 inside MP4: prefer H.264 or AV1.
@@ -117,7 +119,8 @@ def run_ytdlp(url, report):
         elif line.startswith('@PATH '):
             path = line[len('@PATH '):]
         elif line.startswith('ERROR'):
-            error = line
+            # "ERROR: [youtube] <id>: reason" -> "reason"
+            error = re.sub(r'^ERROR: (\[[^\]]+\] )?([\w-]+: )?', '', line)
     return p.wait(), path, error
 
 
@@ -137,13 +140,13 @@ def download(url, lang):
         return
     os.makedirs(OUT_DIR, exist_ok=True)
     # Two yt-dlp runs on the same video (two tabs, for example) would clobber each other's .part file.
-    lock = open(os.path.join(tempfile.gettempdir(), f'video-downloader-{video_id}.lock'), 'w')
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        report(error=text['running'])
-        return
-    code, path, error = run_ytdlp(url, report)
+    with open(os.path.join(tempfile.gettempdir(), f'video-downloader-{video_id}.lock'), 'w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            report(error=text['running'])
+            return
+        code, path, error = run_ytdlp(url, report)
     if code == 0 and path:
         logger.info('%s ok', video_id)
         report(done=True)

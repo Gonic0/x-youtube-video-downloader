@@ -35,7 +35,7 @@ Run `./uninstall.sh` and remove the extension in `chrome://extensions`. Download
 
 ## Development
 
-The code has no dependencies or build step. Run the tests with `node --test`.
+The code has no dependencies or build step. Run the tests with `node --test` and `/usr/bin/python3 -m unittest discover test`.
 
 ## Usage
 

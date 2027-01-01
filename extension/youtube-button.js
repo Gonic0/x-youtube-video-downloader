@@ -22,8 +22,7 @@ const videoId = () => {
 const update = () => {
   const id = videoId();
   const st = states.get(id);
-  btn.textContent = st?.text || IDLE;
-  btn.title = st?.title || TEXT.downloadYoutube;
+  setButton(btn, st?.text || IDLE, st?.title || TEXT.downloadYoutube);
   const open = btn.matches(':popover-open');
   try {
     if (id && !open) btn.showPopover();
